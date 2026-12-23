@@ -53,7 +53,8 @@ textarea{height:70px;resize:none}.note{font-size:14px;text-align:center;color:#6
 .lay{position:absolute;inset:0}
 #film{z-index:20;background:#07060f;transition:opacity .45s}#film.gone{opacity:0;pointer-events:none}
 video{width:100%;height:100%;object-fit:contain;display:block}
-#skip{position:absolute;right:14px;top:14px;background:rgba(18,10,28,.78);min-height:44px}
+#lanjut{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
+#muat{position:absolute;left:0;right:0;bottom:24px;text-align:center}
 #cover{z-index:30;overflow:hidden;transition:visibility 0s 1s}
 .half{position:absolute;left:0;right:0;height:50%;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 22px;text-shadow:0 2px 14px rgba(0,0,8,.9);transition:transform 1s cubic-bezier(.6,0,.2,1);box-shadow:0 0 40px #000}
 .half.t{top:0;border-bottom:2px solid #fff1d0}.half.d{bottom:0;border-top:2px solid #fff1d0}
@@ -81,7 +82,7 @@ video{width:100%;height:100%;object-fit:contain;display:block}
  <div class="ui sh" id="u8" style="padding-top:6cqh"><h2>Akhirnya, jam kami sama.</h2><p style="margin:1.4cqh -10px 0;font-size:min(18px,2.6cqh)">Terima kasih atas doa dan kehadiran Anda.<br>Wassalamu’alaikum warahmatullahi wabarakatuh</p><div style="position:absolute;bottom:max(20px,3cqh)"><p style="font:400 27px/1.2 'Yeseva One',serif;margin-bottom:12px">Bima &amp; Laras</p><button class="btn b" id="again">Putar dari awal</button></div></div>
  <p id="hint" class="sh" style="opacity:0">Geser ke atas</p>
  <button id="next" aria-label="Bagian berikutnya" style="opacity:0"><svg viewBox="0 0 30 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l11 10L26 4"/></svg></button>
- <div id="film" class="lay"><video id="v" src="film.mp4?v=2" playsinline preload="auto"></video><button class="btn" id="skip">Lewati</button></div>
+ <div id="film" class="lay"><video id="v" src="film.mp4?v=2" playsinline preload="auto" disablepictureinpicture></video><p id="muat" class="sh" role="status" hidden>Memuat film…</p><button class="btn" id="lanjut" hidden>Lanjutkan film</button></div>
  <div id="cover" class="lay"><div class="half t"><i></i><svg id="k1" viewBox="-60 -60 120 120" role="img" aria-label="Jam Papua"></svg><small id="t1">Papua</small></div><div class="half d"><i></i><svg id="k2" viewBox="-60 -60 120 120" role="img" aria-label="Jam Surabaya"></svg><small id="t2">Surabaya</small><h1>Bima &amp; Laras</h1><p style="margin-top:4px">Kepada Yth.</p><p class="to" id="to">Tamu Undangan</p><button class="btn" id="open">Buka undangan</button></div></div>
 </main>
 <script>
@@ -227,9 +228,12 @@ addEventListener('keydown',e=>{if(!begun||/INPUT|TEXTAREA|SELECT|BUTTON|^A$/.tes
 // ===== Cover, film, lalu undangan =====
 const guest=()=>{let n='';try{n=new URLSearchParams(location.search).get('to')||decodeURIComponent(location.hash.slice(1)).replace(/[-_+]/g,' ')}catch{}if(n.trim()&&!$(n))$('to').textContent=n.trim().slice(0,60)};guest();addEventListener('hashchange',guest);
 const bgm=D.musik?new Audio(D.musik):null;if(bgm)bgm.loop=true;let ended=true;
-const play=()=>{begun=false;ended=false;document.documentElement.classList.add('lock');$('film').classList.remove('gone');v.currentTime=0;if(bgm){bgm.currentTime=0;bgm.volume=1;bgm.play().catch(()=>{})}v.play().catch(()=>{v.controls=true})};
+const play=()=>{begun=false;ended=false;document.documentElement.classList.add('lock');$('film').classList.remove('gone');v.currentTime=0;if(bgm){bgm.currentTime=0;bgm.volume=1;bgm.play().catch(()=>{})}v.play().catch(()=>{$('lanjut').hidden=ended})};
 const done=()=>{if(ended)return;ended=true;v.pause();u=0;paused=false;to(0);draw(0,performance.now()/1000);$('film').classList.add('gone');if(bgm)bgm.volume=.4;setTimeout(()=>{document.documentElement.classList.remove('lock');begun=true;u=0;vu=0;to(1)},700)};
-$('open').onclick=()=>{$('cover').classList.add('gone');play()};$('again').onclick=()=>{paused=true;moved=false;play()};$('skip').onclick=done;v.onended=done;v.onerror=()=>{if($('cover').classList.contains('gone'))done()};
+$('open').onclick=()=>{$('cover').classList.add('gone');play()};$('again').onclick=()=>{paused=true;moved=false;play()};// Film tidak bisa dilewati. Bila terjeda (telepon masuk, pindah aplikasi), tamu melanjutkan dari titik yang sama.
+$('lanjut').onclick=()=>{v.play().catch(()=>{});if(bgm)bgm.play().catch(()=>{})};
+v.onpause=()=>{$('lanjut').hidden=ended||v.ended;if(!ended&&!v.ended)bgm?.pause()};v.onplay=()=>$('lanjut').hidden=true;v.onwaiting=()=>$('muat').hidden=ended;v.onplaying=()=>$('muat').hidden=true;
+v.onended=done;v.onerror=()=>{if($('cover').classList.contains('gone'))done()};
 // ===== Jam, hitung mundur, kalender =====
 const face='<circle r="54" fill="#c98d4b"/><circle r="48" fill="#fbeed3"/>'+[...Array(12)].map((_,i)=>`<path d="M0-44V-${i%3?40:36}" stroke="#2a1a1c" stroke-width="${i%3?1.4:3}" transform="rotate(${i*30})"/>`).join('')+'<g stroke="#2a1a1c" stroke-linecap="round"><path class="h" d="M0 5V-24" stroke-width="5"/><path class="m" d="M0 6V-35" stroke-width="3.2"/></g><path class="s" d="M0 8V-38" stroke="#d5483f" stroke-width="1.3"/><circle r="3.4" fill="#2a1a1c"/>';
 for(const k of['k1','k2'])$(k).innerHTML=face;const p2=n=>String(n).padStart(2,'0');
