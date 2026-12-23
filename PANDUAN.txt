@@ -1,0 +1,27 @@
+PAKET UNDANGAN BIMA & LARAS
+
+Isi
+- index.html      undangan (film dan undangan jadi satu). Klik dua kali untuk melihatnya di komputer.
+- kirim.html      dashboard pengantin untuk mengirim undangan lewat WhatsApp.
+- film.mp4        film di dalam undangan.
+- pratinjau.jpg   gambar kecil yang muncul di chat WhatsApp.
+Berkas lain adalah gambar undangan. Jangan diubah namanya.
+
+Memasang di internet (contoh: Cloudflare Pages)
+1. Buka index.html dengan Notepad. Ganti ALAMAT-ANDA dengan alamat situs Anda,
+   misalnya bima-laras.pages.dev, lalu simpan.
+2. Di dashboard Cloudflare: Workers & Pages > Create application > Get started >
+   Drag and drop your files.
+3. Isi nama proyek, misalnya bima-laras, lalu seret folder ini dan tekan Deploy site.
+   Nama proyek menjadi alamatnya: bima-laras.pages.dev. Bila nama itu sudah dipakai,
+   sesuaikan lagi langkah 1.
+
+Mengirim ke tamu
+1. Pengantin membuka alamat-situs/kirim di HP.
+2. Isi nama dan nomor tamu, lalu tekan Kirim WA.
+3. WhatsApp terbuka dengan pesan yang sudah terisi. Tinggal tekan kirim.
+Tautan setiap tamu berbentuk alamat-situs/?to=Nama+Tamu, dan namanya tampil di cover.
+
+Perlu diketahui
+- Daftar tamu tersimpan hanya di browser HP yang dipakai mengisinya.
+- Jawaban konfirmasi hadir belum terkirim ke pengantin. Bagian itu memerlukan server.

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Kirim undangan</title>
+<meta name="claude:search" content="Dashboard pengantin untuk mengirim undangan digital lewat WhatsApp. Isi nama dan nomor tamu, atur pesan, lihat cover undangan dengan nama tamu, lalu tekan kirim agar WhatsApp terbuka dengan pesan dan tautan pribadi siap dikirim. Daftar tamu undangan, sebar undangan, wa.me.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Yeseva+One&display=swap">
+<style>
+:root{color-scheme:light;--plum:#33142c;--red:#c43d30;--ink:#2b1026;--soft:#6d4a62;--line:#e4d3de;--wash:#f8eff4}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:500 17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.1;margin:0}h1{font-size:clamp(32px,6vw,46px)}h2{font-size:25px}p{margin:0}
+.in{max-width:1160px;margin:auto;padding:0 18px}
+header{background:var(--plum);color:#fff3de;padding:26px 0 28px}header .in{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:end;justify-content:space-between}
+header p{margin-top:8px;max-width:34em;color:#f0d9dd}
+.go{flex:0 1 380px}.bar{height:10px;border-radius:9px;background:#5e3353;overflow:hidden;margin:8px 0 14px}.bar i{display:block;height:100%;background:#ffc56b;border-radius:9px;transition:width .3s}
+main.in{display:grid;gap:36px;padding-block:30px 60px}@media(min-width:900px){main.in{grid-template-columns:minmax(0,1fr) 350px;gap:48px}#side{position:sticky;top:20px;align-self:start}}
+.btn,button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border:0;border-radius:11px;background:var(--red);color:#fff;font:700 17px/1.2 "Alegreya Sans",sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover,button:hover{filter:brightness(1.08)}.q{background:var(--wash);color:var(--ink)}.wide{width:100%}.t{background:none;color:var(--soft);padding:8px 10px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid #e79a3c;outline-offset:2px}
+label{display:grid;gap:4px;font-weight:700;font-size:16px}
+input,textarea,select{width:100%;min-height:46px;padding:9px 13px;border:1px solid #c9aebd;border-radius:11px;background:#fff;color:var(--ink);font:500 17px/1.4 "Alegreya Sans",sans-serif}textarea{resize:vertical}
+.add{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 6px}.add button[type=submit]{grid-column:1/-1}@media(max-width:480px){.add{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.note{font-size:15px;color:var(--soft)}.err{color:#a3231a;font-weight:700}
+#tools{margin:28px 0 6px;justify-content:space-between}#find{flex:1 1 200px}#filter{flex:0 0 170px}
+#list{list-style:none;margin:0;padding:0}#list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:13px 10px;border-top:1px solid var(--line);cursor:pointer}#list li.on{background:var(--wash)}
+#list b{font-size:19px;line-height:1.25;overflow-wrap:anywhere;display:block}#list .m{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 4px;margin-left:-10px}#list .m button{min-height:44px;font-size:15px}
+.ok{color:#1d6b3f;font-weight:700}
+#prev{position:relative;aspect-ratio:9/16;width:min(100%,280px);margin:14px auto 12px;border-radius:26px;overflow:hidden;background:#241036 url(cover.webp) center/cover;box-shadow:0 14px 34px #33142c55;color:#fff3de;text-align:center}
+#prev div{position:absolute;inset:auto 0 0;padding:70px 18px 30px;background:linear-gradient(transparent,#1e0a1ee8 45%)}#prev h3{font:400 31px/1.1 "Yeseva One",serif;margin:0 0 6px}#pn{font-weight:700;font-size:21px;line-height:1.2;overflow-wrap:anywhere}
+#prev span{display:inline-block;margin-top:12px;background:#d5483f;border-radius:9px;padding:7px 16px;font-weight:700;font-size:15px}
+section{margin-top:34px;display:grid;gap:12px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100vw - 24px);background:var(--ink);color:#fff;border-radius:12px;padding:8px 10px 8px 18px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px #0005;z-index:9}#toast button{background:none;color:#ffc56b}
+</style></head><body>
+<header><div class="in"><div><h1>Kirim undangan</h1><p>Isi nama dan nomor tamu, lalu kirim satu per satu lewat WhatsApp Anda. Nama tamu tampil di cover undangannya.</p></div>
+<div class="go"><p id="count" style="margin:0;font-weight:700;color:#fff3de"></p><div class="bar"><i id="bar"></i></div><a class="btn wide" id="next" target="_blank" rel="noopener"></a></div></div></header>
+<main class="in"><div>
+<h2>Tambah tamu</h2>
+<form class="add" id="add"><label>Nama di undangan<input id="nama" maxlength="60" autocomplete="off" placeholder="Bapak Joko & Keluarga"></label><label>Nomor WhatsApp<input id="telp" type="tel" inputmode="tel" autocomplete="off" placeholder="0812 3456 7890"></label><button type="submit" id="save">Tambah tamu</button></form>
+<p id="msg" class="note" role="status">Nomor boleh dikosongkan. Kontaknya nanti dipilih di WhatsApp.</p>
+<div class="row"><button class="t" id="contact" type="button" hidden>Ambil dari kontak HP</button><button class="t" id="many" type="button" aria-expanded="false" style="margin-left:-10px">Tempel banyak tamu sekaligus</button></div>
+<div id="bulk" hidden><label>Satu tamu per baris: nama, lalu koma, lalu nomor<textarea id="paste" rows="5" placeholder="Bapak Joko & Keluarga, 081234567890&#10;Rina Wulandari, 081234567891"></textarea></label><p class="note" style="margin:6px 0 10px">Dua kolom dari Excel atau Google Sheets bisa langsung ditempel.</p><button id="doPaste" type="button">Masukkan ke daftar</button></div>
+<div class="row" id="tools"><h2 style="flex:1 0 100%">Daftar tamu</h2><input id="find" type="search" aria-label="Cari tamu" placeholder="Cari nama atau nomor"><select id="filter" aria-label="Saring tamu"><option value="">Semua</option><option value="0">Belum dikirim</option><option value="1">Sudah dikirim</option></select></div>
+<p class="note" id="empty" style="padding:14px 0"></p><ul id="list"></ul>
+<div class="row" style="margin-top:14px"><button class="q" id="copyAll" type="button">Salin seluruh daftar</button><p class="note" style="flex:1 1 240px">Daftar tersimpan hanya di browser perangkat ini. Salin sebagai cadangan, atau untuk dipindah ke HP lain.</p></div>
+</div>
+<div id="side"><h2>Yang dilihat tamu</h2><div id="prev"><div><h3 id="pc"></h3><p>Kepada Yth.</p><p id="pn"></p><span>Buka undangan</span></div></div>
+<p style="text-align:center"><a class="btn q" id="see" target="_blank" rel="noopener">Coba buka undangannya</a></p>
+<section><h2>Isi pesan</h2><label>Nama mempelai<input id="couple" maxlength="60"></label><label>Tautan undangan<input id="link" type="url" inputmode="url"></label><p id="lerr" class="err" hidden>Tautan harus diawali https://</p>
+<label>Pesan WhatsApp<textarea id="tpl" rows="13"></textarea></label><p class="note">{nama}, {mempelai}, dan {tautan} terisi otomatis. {tautan} wajib ada.</p><button class="q" id="reset" type="button">Kembalikan pesan awal</button></section></div></main>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo" type="button">Urungkan</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='kirim-undangan';
+// Di hosting sendiri, tautan mengikuti alamat folder tempat halaman ini berada.
+const own=/^https?:$/.test(location.protocol)&&self===top,AWAL={link:own?new URL('./',location.href).href:'https://claude.ai/artifact/3pP5DkGScAgBG1rJ3Y9Kgg',couple:'Bima & Laras',
+tpl:`Assalamu’alaikum warahmatullahi wabarakatuh
+
+Kepada Yth.
+*{nama}*
+
+Dengan memohon rahmat Allah Swt., kami mengundang Anda untuk hadir di hari pernikahan kami. Undangan lengkapnya ada di tautan ini:
+
+{tautan}
+
+Merupakan kebahagiaan bagi kami bila Anda berkenan hadir dan memberi doa restu.
+
+Wassalamu’alaikum warahmatullahi wabarakatuh
+
+*{mempelai}*`};
+let S={...AWAL,contoh:true,tamu:[{id:1,n:'Bapak Joko & Keluarga',t:'',k:0},{id:2,n:'Rina Wulandari',t:'',k:0},{id:3,n:'Teman-teman SMA',t:'',k:0}]};
+try{S={...S,...JSON.parse(localStorage.getItem(KEY))}}catch{}
+let pick=null,edit=null,timer,back;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{$('msg').textContent='Browser ini tidak bisa menyimpan daftar. Salin daftar sebelum menutup halaman.';$('msg').className='err'}};
+// 0812.. dan 812.. menjadi 62812..; nomor negara lain ditulis dengan + di depan.
+const nomor=s=>{s=String(s).trim();const plus=/^(\+|00)/.test(s);let d=s.replace(/\D/g,'').replace(/^00/,'');if(!d)return'';if(!plus){if(d[0]==='0')d='62'+d.slice(1);else if(d[0]==='8')d='62'+d}d=d.replace(/^620/,'62');return d.length>=(d.startsWith('628')?11:9)&&d.length<=15?d:null};
+const tampil=t=>t?(t.startsWith('62')?'0'+t.slice(2):'+'+t).replace(/^(0\d{3})(\d{4})(\d+)$/,'$1 $2 $3'):'Tanpa nomor, pilih kontak di WhatsApp';
+const linkOk=()=>/^https?:\/\/\S+\.\S+|^http:\/\/localhost/.test(S.link);
+const tautan=n=>{const u=S.link.trim().split('#')[0];if(/^https:\/\/claude\.(ai|site)\//.test(u))return u+'#'+n.replace(/&/g,'dan').normalize('NFD').replace(/[^\w\s-]/g,'').trim().replace(/[\s_]+/g,'-');return u+(u.includes('?')?'&':'?')+'to='+encodeURIComponent(n).replace(/%20/g,'+').replace(/[*_~()'!]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase())};
+const pesan=g=>{const isi={nama:g.n,mempelai:S.couple,tautan:tautan(g.n)};let p=S.tpl.replace(/\{(nama|mempelai|tautan)\}/g,(_,k)=>isi[k]);return S.tpl.includes('{tautan}')?p:p+'\n\n'+isi.tautan};
+const wa=g=>`https://wa.me/${g.t}?text=${encodeURIComponent(pesan(g))}`;
+const el=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const toast=(t,f)=>{$('tt').textContent=t;back=f;$('undo').hidden=!f;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)};
+// Menekan kirim hanya membuka WhatsApp, jadi tanda "dikirim" selalu bisa dibatalkan.
+const kirim=g=>{setTimeout(()=>{const old=g.k;g.k=1;pick=g.id;save();draw();toast(`${g.n} ditandai sudah dikirim.`,()=>{g.k=old;save();draw()})},50)};
+function draw(){const T=S.tamu,n=T.filter(g=>g.k).length,nx=T.find(g=>!g.k),ok=linkOk();
+ $('count').textContent=T.length?`${n} dari ${T.length} tamu sudah dikirim`:'Belum ada tamu';$('bar').style.width=T.length?n/T.length*100+'%':0;
+ const N=$('next');if(nx&&ok){N.hidden=false;N.href=wa(nx);N.textContent='Kirim berikutnya: '+nx.n;N.onclick=()=>kirim(nx)}else N.hidden=true;
+ const q=$('find').value.trim().toLowerCase(),f=$('filter').value,V=T.filter(g=>(!f||g.k==f)&&(!q||(g.n+' '+g.t+' '+tampil(g.t)).toLowerCase().includes(q)||(/\d/.test(q)&&g.t.includes(q.replace(/\D/g,'').replace(/^0/,'')))));
+ $('empty').textContent=!T.length?'Belum ada tamu. Tambahkan nama pertama di atas.':!V.length?'Tidak ada tamu yang cocok.':S.contoh?'Tiga nama ini contoh. Hapus atau ganti dengan tamu Anda.':'';$('empty').hidden=!$('empty').textContent;
+ const cur=T.find(g=>g.id===pick)||nx||T[0];
+ $('list').replaceChildren(...V.map(g=>{const li=el('li',{className:g===cur?'on':''},el('div',{},el('b',{textContent:g.n}),el('span',{className:'note',textContent:tampil(g.t)})));
+  li.append(ok?el('a',{className:'btn'+(g.k?' q':''),href:wa(g),target:'_blank',rel:'noopener',textContent:g.k?'Kirim lagi':'Kirim WA',onclick:e=>{e.stopPropagation();kirim(g)}}):el('span',{className:'note',textContent:'Cek tautan'}));
+  const m=el('div',{className:'m'},el('button',{type:'button',className:'t'+(g.k?' ok':''),textContent:g.k?'Sudah dikirim':'Tandai terkirim',onclick:e=>{e.stopPropagation();g.k=g.k?0:1;save();draw()}}),
+   el('button',{type:'button',className:'t',textContent:'Salin pesan',onclick:async e=>{e.stopPropagation();try{await navigator.clipboard.writeText(pesan(g));toast('Pesan disalin.')}catch{toast('Browser menolak menyalin.')}}}),
+   el('button',{type:'button',className:'t',textContent:'Ubah',onclick:e=>{e.stopPropagation();edit=g.id;pick=g.id;$('nama').value=g.n;$('telp').value=g.t?(g.t.startsWith('62')?'0'+g.t.slice(2):'+'+g.t):'';$('save').textContent='Simpan perubahan';draw();$('nama').focus()}}),
+   el('button',{type:'button',className:'t',textContent:'Hapus',onclick:e=>{e.stopPropagation();const i=S.tamu.indexOf(g);S.tamu.splice(i,1);if(edit===g.id)selesai();save();draw();toast(`${g.n} dihapus.`,()=>{S.tamu.splice(i,0,g);save();draw()})}}));
+  li.append(m);li.onclick=()=>{pick=g.id;draw()};return li}));
+ $('copyAll').disabled=!T.length;cover(cur)}
+const cover=cur=>{const n=$('nama').value.trim()||(cur?cur.n:'Tamu Undangan');$('pn').textContent=n;$('pc').textContent=S.couple;$('see').hidden=!linkOk();if(linkOk())$('see').href=tautan(n);$('lerr').hidden=linkOk()};
+const selesai=()=>{edit=null;$('add').reset();$('save').textContent='Tambah tamu'};
+const info=(t,e)=>{$('msg').textContent=t;$('msg').className=e?'err':'note'};
+const baru=(n,t)=>({id:Date.now()+Math.random(),n:n.slice(0,60),t,k:0});
+const buang=()=>{if(S.contoh){S.contoh=false;S.tamu=S.tamu.filter(g=>g.id>3||g.k||g.t)}};
+$('add').onsubmit=e=>{e.preventDefault();const n=$('nama').value.trim(),t=nomor($('telp').value);if(!n){info('Isi nama tamu dulu.',1);$('nama').focus();return}if(t===null){info('Nomor ini tidak lengkap. Contoh: 0812 3456 7890.',1);$('telp').focus();return}
+ const d=t&&S.tamu.find(g=>g.t===t&&g.id!==edit);if(d){info(`Nomor ini sudah dipakai ${d.n}.`,1);return}
+ if(edit){const g=S.tamu.find(g=>g.id===edit);if(g){g.n=n;g.t=t}info('Perubahan disimpan.')}else{buang();const g=baru(n,t);S.tamu.push(g);pick=g.id;info(`${n} masuk ke daftar.`)}selesai();save();draw();$('nama').focus()};
+const masukkan=rows=>{let a=0,dup=0;const bad=[];const have=new Set(S.tamu.map(g=>g.t).filter(Boolean)),out=[];for(const[n,p]of rows){const t=nomor(p);if(!n||t===null){bad.push(n||p);continue}if(t&&have.has(t)){dup++;continue}if(t)have.add(t);out.push(baru(n,t));a++}if(a)buang();S.tamu.push(...out);save();draw();info(`${a} tamu masuk.`+(dup?` ${dup} dilewati karena nomornya sudah ada.`:'')+(bad.length?` Periksa: ${bad.slice(0,3).join(', ')}${bad.length>3?', dan lainnya':''}.`:''),bad.length);return bad};
+$('many').onclick=()=>{const o=$('bulk').hidden;$('bulk').hidden=!o;$('many').setAttribute('aria-expanded',o);if(o)$('paste').focus()};
+$('doPaste').onclick=()=>{const rows=$('paste').value.split('\n').filter(l=>l.trim()).map(l=>{const m=l.match(/^(.*?)[\t,;]?\s*(\+?\d[\d\s().-]{4,})\s*$/);return m?[m[1].replace(/[\t,;]\s*$/,'').trim(),m[2]]:[l.replace(/[\t,;]\s*$/,'').trim(),'']});if(!rows.length)return;const bad=masukkan(rows);if(!bad.length){$('paste').value='';$('bulk').hidden=true;$('many').setAttribute('aria-expanded',false)}};
+if(self===top&&navigator.contacts?.select){$('contact').hidden=false;$('contact').onclick=async()=>{try{const c=await navigator.contacts.select(['name','tel'],{multiple:true});if(c.length)masukkan(c.map(x=>[(x.name?.[0]||'').trim(),x.tel?.[0]||'']))}catch{info('Kontak tidak bisa dibuka di browser ini.',1)}}}
+$('copyAll').onclick=async()=>{try{await navigator.clipboard.writeText(S.tamu.map(g=>g.n+'\t'+(g.t?'+'+g.t:'')).join('\n'));toast('Daftar disalin. Bisa ditempel ke Excel atau ke HP lain.')}catch{toast('Browser menolak menyalin.')}};
+for(const i of['couple','link','tpl']){$(i).value=S[i];$(i).oninput=()=>{S[i]=$(i).value;save();draw()}}
+$('reset').onclick=()=>{const old=S.tpl;S.tpl=$('tpl').value=AWAL.tpl;save();draw();toast('Pesan awal dikembalikan.',()=>{S.tpl=$('tpl').value=old;save();draw()})};
+$('undo').onclick=()=>{back?.();$('toast').hidden=true};$('find').oninput=$('filter').onchange=draw;$('nama').oninput=()=>draw();
+// Isian yang belum disimpan tetap ada bila halaman dimuat ulang.
+const F=['nama','telp','paste'],hot=window.claude?.hot;hot?.snapshot?.(()=>({edit,pick,v:F.map(i=>$(i).value)}));
+const mulai=d=>{if(d?.v){F.forEach((i,k)=>$(i).value=d.v[k]||'');pick=d.pick;if(S.tamu.some(g=>g.id===d.edit)){edit=d.edit;$('save').textContent='Simpan perubahan'}if($('paste').value)$('bulk').hidden=false}draw()};
+draw();if(hot?.ready)hot.ready(mulai);
+}
+</script></body></html>
